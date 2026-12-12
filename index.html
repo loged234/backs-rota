@@ -5,48 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Backs Rota</title>
 <style>
-  :root { --rest: #e53935; --days: #f0d9cf; --backs: #1e88e5; --head: #f4a460; --border: #222; --c1w: 92px; }
+  :root { --rest: #e53935; --days: #f0d9cf; --backs: #1e88e5; --border: #222; --zoom: 1; }
   * { box-sizing: border-box; }
   body { margin: 0; padding: 8px; font-family: Arial, Helvetica, sans-serif; background: #f5f5f5; color: #111; }
-  .wrap { height: calc(100vh - 16px); overflow: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); background: #fff; border-radius: 6px; }
   .bar { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-bottom: 8px; }
   .bar button { font: inherit; font-size: 18px; width: 44px; height: 40px; border: 1px solid var(--border); border-radius: 6px; background: #fff; cursor: pointer; touch-action: manipulation; }
   .bar button:active { background: #eee; }
   .bar span { font-size: 13px; min-width: 48px; text-align: center; }
-  table { zoom: var(--zoom, 1); border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-size: 14px; }
-  th, td { min-width: 96px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: center; white-space: nowrap; color: #fff; }
-  th { color: #111; background: #fff; font-weight: bold; }
-  /* Frozen header row (weekdays) */
-  thead th { position: sticky; top: 0; z-index: 2; background: #ffbf00; color: #111; font-weight: 900; }
+  .wrap { height: calc(100vh - 60px); overflow: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); background: #fff; border-radius: 6px; }
+  section.month { margin-bottom: 14px; }
+  table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; zoom: var(--zoom); font-size: 14px; }
+  th, td { border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; font-weight: 900; color: #fff; }
+  td { width: 64px; height: 84px; padding: 4px; vertical-align: middle; }
+  /* Month title and weekday names stay frozen while scrolling through that month */
+  thead th.mt { position: sticky; top: 0; z-index: 4; height: 34px; color: #111; font-size: 15px; text-transform: uppercase; letter-spacing: .05em; text-align: left; padding: 0 10px; }
+  thead th.wd { position: sticky; top: 34px; z-index: 3; height: 34px; background: #ffbf00; color: #111; }
   .short { display: none; }
-  td.blank { background: #fff; }
-  .month td { font-size: 15px; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; text-align: left; color: #111; border-top: 4px solid #111; padding: 8px 10px; }
-  .m-oct td { background: #d1c4e9; }
-  .m-nov td { background: #b2ebf2; }
-  .m-dec td { background: #f8bbd0; }
-  .m-jan td { background: #dcedc8; }
-  td { font-weight: 900; }
-  td.today { font-weight: 900; }
-  .dt { font-size: 12px; font-weight: bold; opacity: .9; }
-  .st { font-size: 14px; margin-top: 2px; }
-  /* Today: outline only, background colour unchanged */
-  td.today { box-shadow: inset 0 0 0 3px #111, inset 0 0 0 6px #fff; }
+  .dt { font-size: 12px; font-weight: 900; opacity: .9; }
+  .st { font-size: 14px; margin-top: 4px; font-weight: 900; }
   .rest { background: var(--rest); }
   .days { background: var(--days); color: #111; }
   .backs { background: var(--backs); }
+  td.blank { background: #fff; }
+  td.today { box-shadow: inset 0 0 0 3px #111, inset 0 0 0 6px #fff; }
   @media (max-width: 600px) {
     body { padding: 4px; }
+    .wrap { height: calc(100vh - 56px); border-radius: 0; overflow-x: hidden; }
+    table { width: 100%; min-width: 0; table-layout: fixed; font-size: 12px; }
+    td { width: auto; height: 70px; padding: 3px 1px; }
+    th, td { white-space: normal; word-break: break-word; }
     .long { display: none; }
     .short { display: inline; }
-    .wrap { overflow-x: hidden; }
-    table { width: 100%; min-width: 0; table-layout: fixed; font-size: 12px; }
-    th, td { min-width: 0; white-space: normal; word-break: break-word; }
     .dt { font-size: 10px; }
     .st { font-size: 11px; }
-    .wrap { height: calc(100vh - 8px); border-radius: 0; }
-    table { font-size: 13px; }
-    th, td { padding: 6px 2px; }
-    :root { --c1w: 78px; }
+    thead th.wd { padding: 6px 2px; }
   }
 </style>
 </head>
@@ -57,40 +49,416 @@
   <button id="zoomIn" aria-label="Zoom in">+</button>
 </div>
 <div class="wrap">
+<section class="month">
 <table>
-  <thead>
-    <tr>
-      <th><span class="long">Sunday</span><span class="short">Sun</span></th>
-      <th><span class="long">Monday</span><span class="short">Mon</span></th>
-      <th><span class="long">Tuesday</span><span class="short">Tue</span></th>
-      <th><span class="long">Wednesday</span><span class="short">Wed</span></th>
-      <th><span class="long">Thursday</span><span class="short">Thu</span></th>
-      <th><span class="long">Friday</span><span class="short">Fri</span></th>
-      <th><span class="long">Saturday</span><span class="short">Sat</span></th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr class="month m-oct"><td colspan="7">October 2026</td></tr>
-    <tr><td class="backs"><div class="dt">11/10</div><div class="st">Backs</div></td><td class="rest"><div class="dt">12/10</div><div class="st">Rest</div></td><td class="rest"><div class="dt">13/10</div><div class="st">Rest</div></td><td class="backs"><div class="dt">14/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">15/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">16/10</div><div class="st">Backs</div></td><td class="rest"><div class="dt">17/10</div><div class="st">Rest</div></td></tr>
-    <tr><td class="rest"><div class="dt">18/10</div><div class="st">Rest</div></td><td class="rest"><div class="dt">19/10</div><div class="st">Rest</div></td><td class="backs"><div class="dt">20/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">21/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">22/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">23/10</div><div class="st">Backs</div></td><td class="rest"><div class="dt">24/10</div><div class="st">Rest</div></td></tr>
-    <tr><td class="rest"><div class="dt">25/10</div><div class="st">Rest</div></td><td class="backs"><div class="dt">26/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">27/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">28/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">29/10</div><div class="st">Backs</div></td><td class="rest"><div class="dt">30/10</div><div class="st">Rest</div></td><td class="rest"><div class="dt">31/10</div><div class="st">Rest</div></td></tr>
-    <tr class="month m-nov"><td colspan="7">November 2026</td></tr>
-    <tr><td class="days"><div class="dt">01/11</div><div class="st">Days</div></td><td class="days"><div class="dt">02/11</div><div class="st">Days</div></td><td class="days"><div class="dt">03/11</div><div class="st">Days</div></td><td class="rest"><div class="dt">04/11</div><div class="st">Rest</div></td><td class="rest"><div class="dt">05/11</div><div class="st">Rest</div></td><td class="rest"><div class="dt">06/11</div><div class="st">Rest</div></td><td class="days"><div class="dt">07/11</div><div class="st">Days</div></td></tr>
-    <tr><td class="backs"><div class="dt">08/11</div><div class="st">Backs</div></td><td class="rest"><div class="dt">09/11</div><div class="st">Rest</div></td><td class="rest"><div class="dt">10/11</div><div class="st">Rest</div></td><td class="rest"><div class="dt">11/11</div><div class="st">Rest</div></td><td class="backs"><div class="dt">12/11</div><div class="st">Backs</div></td><td class="backs"><div class="dt">13/11</div><div class="st">Backs</div></td><td class="backs"><div class="dt">14/11</div><div class="st">Backs</div></td></tr>
-    <tr><td class="backs"><div class="dt">15/11</div><div class="st">Backs</div></td><td class="rest"><div class="dt">16/11</div><div class="st">Rest</div></td><td class="rest"><div class="dt">17/11</div><div class="st">Rest</div></td><td class="days"><div class="dt">18/11</div><div class="st">Days</div></td><td class="days"><div class="dt">19/11</div><div class="st">Days</div></td><td class="days"><div class="dt">20/11</div><div class="st">Days</div></td><td class="rest"><div class="dt">21/11</div><div class="st">Rest</div></td></tr>
-    <tr><td class="rest"><div class="dt">22/11</div><div class="st">Rest</div></td><td class="rest"><div class="dt">23/11</div><div class="st">Rest</div></td><td class="backs"><div class="dt">24/11</div><div class="st">Backs</div></td><td class="backs"><div class="dt">25/11</div><div class="st">Backs</div></td><td class="backs"><div class="dt">26/11</div><div class="st">Backs</div></td><td class="backs"><div class="dt">27/11</div><div class="st">Backs</div></td><td class="rest"><div class="dt">28/11</div><div class="st">Rest</div></td></tr>
-    <tr><td class="rest"><div class="dt">29/11</div><div class="st">Rest</div></td><td class="backs"><div class="dt">30/11</div><div class="st">Backs</div></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
-    <tr class="month m-dec"><td colspan="7">December 2026</td></tr>
-    <tr><td class="blank"></td><td class="blank"></td><td class="backs"><div class="dt">01/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">02/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">03/12</div><div class="st">Backs</div></td><td class="rest"><div class="dt">04/12</div><div class="st">Rest</div></td><td class="rest"><div class="dt">05/12</div><div class="st">Rest</div></td></tr>
-    <tr><td class="backs"><div class="dt">06/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">07/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">08/12</div><div class="st">Backs</div></td><td class="rest"><div class="dt">09/12</div><div class="st">Rest</div></td><td class="rest"><div class="dt">10/12</div><div class="st">Rest</div></td><td class="rest"><div class="dt">11/12</div><div class="st">Rest</div></td><td class="backs today"><div class="dt">12/12</div><div class="st">Backs</div></td></tr>
-    <tr><td class="backs"><div class="dt">13/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">14/12</div><div class="st">Backs</div></td><td class="rest"><div class="dt">15/12</div><div class="st">Rest</div></td><td class="rest"><div class="dt">16/12</div><div class="st">Rest</div></td><td class="rest"><div class="dt">17/12</div><div class="st">Rest</div></td><td class="backs"><div class="dt">18/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">19/12</div><div class="st">Backs</div></td></tr>
-    <tr><td class="backs"><div class="dt">20/12</div><div class="st">Backs</div></td><td class="rest"><div class="dt">21/12</div><div class="st">Rest</div></td><td class="rest"><div class="dt">22/12</div><div class="st">Rest</div></td><td class="backs"><div class="dt">23/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">24/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">25/12</div><div class="st">Backs</div></td><td class="rest"><div class="dt">26/12</div><div class="st">Rest</div></td></tr>
-    <tr><td class="rest"><div class="dt">27/12</div><div class="st">Rest</div></td><td class="backs"><div class="dt">28/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">29/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">30/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">31/12</div><div class="st">Backs</div></td><td class="blank"></td><td class="blank"></td></tr>
-    <tr class="month m-jan"><td colspan="7">January 2027</td></tr>
-    <tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="rest"><div class="dt">01/01</div><div class="st">Rest</div></td><td class="rest"><div class="dt">02/01</div><div class="st">Rest</div></td></tr>
-    <tr><td class="backs"><div class="dt">03/01</div><div class="st">Backs</div></td><td class="backs"><div class="dt">04/01</div><div class="st">Backs</div></td><td class="rest"><div class="dt">05/01</div><div class="st">Rest</div></td><td class="rest"><div class="dt">06/01</div><div class="st">Rest</div></td><td class="rest"><div class="dt">07/01</div><div class="st">Rest</div></td><td class="backs"><div class="dt">08/01</div><div class="st">Backs</div></td><td class="backs"><div class="dt">09/01</div><div class="st">Backs</div></td></tr>
-  </tbody>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(0,75%,84%)">October 2026</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="backs"><div class="dt">11/10</div><div class="st">Backs</div></td><td class="rest"><div class="dt">12/10</div><div class="st">Rest</div></td><td class="rest"><div class="dt">13/10</div><div class="st">Rest</div></td><td class="backs"><div class="dt">14/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">15/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">16/10</div><div class="st">Backs</div></td><td class="rest"><div class="dt">17/10</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">18/10</div><div class="st">Rest</div></td><td class="rest"><div class="dt">19/10</div><div class="st">Rest</div></td><td class="backs"><div class="dt">20/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">21/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">22/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">23/10</div><div class="st">Backs</div></td><td class="rest"><div class="dt">24/10</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">25/10</div><div class="st">Rest</div></td><td class="backs"><div class="dt">26/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">27/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">28/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">29/10</div><div class="st">Backs</div></td><td class="rest"><div class="dt">30/10</div><div class="st">Rest</div></td><td class="rest"><div class="dt">31/10</div><div class="st">Rest</div></td></tr>
+</tbody>
 </table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(47,75%,84%)">November 2026</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="days"><div class="dt">01/11</div><div class="st">Days</div></td><td class="days"><div class="dt">02/11</div><div class="st">Days</div></td><td class="days"><div class="dt">03/11</div><div class="st">Days</div></td><td class="rest"><div class="dt">04/11</div><div class="st">Rest</div></td><td class="rest"><div class="dt">05/11</div><div class="st">Rest</div></td><td class="rest"><div class="dt">06/11</div><div class="st">Rest</div></td><td class="days"><div class="dt">07/11</div><div class="st">Days</div></td></tr>
+<tr><td class="backs"><div class="dt">08/11</div><div class="st">Backs</div></td><td class="rest"><div class="dt">09/11</div><div class="st">Rest</div></td><td class="rest"><div class="dt">10/11</div><div class="st">Rest</div></td><td class="rest"><div class="dt">11/11</div><div class="st">Rest</div></td><td class="backs"><div class="dt">12/11</div><div class="st">Backs</div></td><td class="backs"><div class="dt">13/11</div><div class="st">Backs</div></td><td class="backs"><div class="dt">14/11</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">15/11</div><div class="st">Backs</div></td><td class="rest"><div class="dt">16/11</div><div class="st">Rest</div></td><td class="rest"><div class="dt">17/11</div><div class="st">Rest</div></td><td class="days"><div class="dt">18/11</div><div class="st">Days</div></td><td class="days"><div class="dt">19/11</div><div class="st">Days</div></td><td class="days"><div class="dt">20/11</div><div class="st">Days</div></td><td class="rest"><div class="dt">21/11</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">22/11</div><div class="st">Rest</div></td><td class="rest"><div class="dt">23/11</div><div class="st">Rest</div></td><td class="backs"><div class="dt">24/11</div><div class="st">Backs</div></td><td class="backs"><div class="dt">25/11</div><div class="st">Backs</div></td><td class="backs"><div class="dt">26/11</div><div class="st">Backs</div></td><td class="backs"><div class="dt">27/11</div><div class="st">Backs</div></td><td class="rest"><div class="dt">28/11</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">29/11</div><div class="st">Rest</div></td><td class="backs"><div class="dt">30/11</div><div class="st">Backs</div></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+</tbody>
+</table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(94,75%,84%)">December 2026</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="blank"></td><td class="blank"></td><td class="backs"><div class="dt">01/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">02/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">03/12</div><div class="st">Backs</div></td><td class="rest"><div class="dt">04/12</div><div class="st">Rest</div></td><td class="rest"><div class="dt">05/12</div><div class="st">Rest</div></td></tr>
+<tr><td class="backs"><div class="dt">06/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">07/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">08/12</div><div class="st">Backs</div></td><td class="rest"><div class="dt">09/12</div><div class="st">Rest</div></td><td class="rest"><div class="dt">10/12</div><div class="st">Rest</div></td><td class="rest"><div class="dt">11/12</div><div class="st">Rest</div></td><td class="backs today"><div class="dt">12/12</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">13/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">14/12</div><div class="st">Backs</div></td><td class="rest"><div class="dt">15/12</div><div class="st">Rest</div></td><td class="rest"><div class="dt">16/12</div><div class="st">Rest</div></td><td class="rest"><div class="dt">17/12</div><div class="st">Rest</div></td><td class="backs"><div class="dt">18/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">19/12</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">20/12</div><div class="st">Backs</div></td><td class="rest"><div class="dt">21/12</div><div class="st">Rest</div></td><td class="rest"><div class="dt">22/12</div><div class="st">Rest</div></td><td class="backs"><div class="dt">23/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">24/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">25/12</div><div class="st">Backs</div></td><td class="rest"><div class="dt">26/12</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">27/12</div><div class="st">Rest</div></td><td class="backs"><div class="dt">28/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">29/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">30/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">31/12</div><div class="st">Backs</div></td><td class="blank"></td><td class="blank"></td></tr>
+</tbody>
+</table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(141,75%,84%)">January 2027</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="rest"><div class="dt">01/01</div><div class="st">Rest</div></td><td class="rest"><div class="dt">02/01</div><div class="st">Rest</div></td></tr>
+<tr><td class="backs"><div class="dt">03/01</div><div class="st">Backs</div></td><td class="backs"><div class="dt">04/01</div><div class="st">Backs</div></td><td class="rest"><div class="dt">05/01</div><div class="st">Rest</div></td><td class="rest"><div class="dt">06/01</div><div class="st">Rest</div></td><td class="rest"><div class="dt">07/01</div><div class="st">Rest</div></td><td class="backs"><div class="dt">08/01</div><div class="st">Backs</div></td><td class="backs"><div class="dt">09/01</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">10/01</div><div class="st">Backs</div></td><td class="rest"><div class="dt">11/01</div><div class="st">Rest</div></td><td class="rest"><div class="dt">12/01</div><div class="st">Rest</div></td><td class="backs"><div class="dt">13/01</div><div class="st">Backs</div></td><td class="backs"><div class="dt">14/01</div><div class="st">Backs</div></td><td class="backs"><div class="dt">15/01</div><div class="st">Backs</div></td><td class="rest"><div class="dt">16/01</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">17/01</div><div class="st">Rest</div></td><td class="rest"><div class="dt">18/01</div><div class="st">Rest</div></td><td class="backs"><div class="dt">19/01</div><div class="st">Backs</div></td><td class="backs"><div class="dt">20/01</div><div class="st">Backs</div></td><td class="backs"><div class="dt">21/01</div><div class="st">Backs</div></td><td class="backs"><div class="dt">22/01</div><div class="st">Backs</div></td><td class="rest"><div class="dt">23/01</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">24/01</div><div class="st">Rest</div></td><td class="backs"><div class="dt">25/01</div><div class="st">Backs</div></td><td class="backs"><div class="dt">26/01</div><div class="st">Backs</div></td><td class="backs"><div class="dt">27/01</div><div class="st">Backs</div></td><td class="backs"><div class="dt">28/01</div><div class="st">Backs</div></td><td class="rest"><div class="dt">29/01</div><div class="st">Rest</div></td><td class="rest"><div class="dt">30/01</div><div class="st">Rest</div></td></tr>
+<tr><td class="days"><div class="dt">31/01</div><div class="st">Days</div></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+</tbody>
+</table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(188,75%,84%)">February 2027</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="blank"></td><td class="days"><div class="dt">01/02</div><div class="st">Days</div></td><td class="days"><div class="dt">02/02</div><div class="st">Days</div></td><td class="rest"><div class="dt">03/02</div><div class="st">Rest</div></td><td class="rest"><div class="dt">04/02</div><div class="st">Rest</div></td><td class="rest"><div class="dt">05/02</div><div class="st">Rest</div></td><td class="days"><div class="dt">06/02</div><div class="st">Days</div></td></tr>
+<tr><td class="backs"><div class="dt">07/02</div><div class="st">Backs</div></td><td class="rest"><div class="dt">08/02</div><div class="st">Rest</div></td><td class="rest"><div class="dt">09/02</div><div class="st">Rest</div></td><td class="rest"><div class="dt">10/02</div><div class="st">Rest</div></td><td class="backs"><div class="dt">11/02</div><div class="st">Backs</div></td><td class="backs"><div class="dt">12/02</div><div class="st">Backs</div></td><td class="backs"><div class="dt">13/02</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">14/02</div><div class="st">Backs</div></td><td class="rest"><div class="dt">15/02</div><div class="st">Rest</div></td><td class="rest"><div class="dt">16/02</div><div class="st">Rest</div></td><td class="days"><div class="dt">17/02</div><div class="st">Days</div></td><td class="days"><div class="dt">18/02</div><div class="st">Days</div></td><td class="days"><div class="dt">19/02</div><div class="st">Days</div></td><td class="rest"><div class="dt">20/02</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">21/02</div><div class="st">Rest</div></td><td class="rest"><div class="dt">22/02</div><div class="st">Rest</div></td><td class="backs"><div class="dt">23/02</div><div class="st">Backs</div></td><td class="backs"><div class="dt">24/02</div><div class="st">Backs</div></td><td class="backs"><div class="dt">25/02</div><div class="st">Backs</div></td><td class="backs"><div class="dt">26/02</div><div class="st">Backs</div></td><td class="rest"><div class="dt">27/02</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">28/02</div><div class="st">Rest</div></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+</tbody>
+</table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(235,75%,84%)">March 2027</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="blank"></td><td class="backs"><div class="dt">01/03</div><div class="st">Backs</div></td><td class="backs"><div class="dt">02/03</div><div class="st">Backs</div></td><td class="backs"><div class="dt">03/03</div><div class="st">Backs</div></td><td class="backs"><div class="dt">04/03</div><div class="st">Backs</div></td><td class="rest"><div class="dt">05/03</div><div class="st">Rest</div></td><td class="rest"><div class="dt">06/03</div><div class="st">Rest</div></td></tr>
+<tr><td class="backs"><div class="dt">07/03</div><div class="st">Backs</div></td><td class="backs"><div class="dt">08/03</div><div class="st">Backs</div></td><td class="backs"><div class="dt">09/03</div><div class="st">Backs</div></td><td class="rest"><div class="dt">10/03</div><div class="st">Rest</div></td><td class="rest"><div class="dt">11/03</div><div class="st">Rest</div></td><td class="rest"><div class="dt">12/03</div><div class="st">Rest</div></td><td class="backs"><div class="dt">13/03</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">14/03</div><div class="st">Backs</div></td><td class="backs"><div class="dt">15/03</div><div class="st">Backs</div></td><td class="rest"><div class="dt">16/03</div><div class="st">Rest</div></td><td class="rest"><div class="dt">17/03</div><div class="st">Rest</div></td><td class="rest"><div class="dt">18/03</div><div class="st">Rest</div></td><td class="backs"><div class="dt">19/03</div><div class="st">Backs</div></td><td class="backs"><div class="dt">20/03</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">21/03</div><div class="st">Backs</div></td><td class="rest"><div class="dt">22/03</div><div class="st">Rest</div></td><td class="rest"><div class="dt">23/03</div><div class="st">Rest</div></td><td class="backs"><div class="dt">24/03</div><div class="st">Backs</div></td><td class="backs"><div class="dt">25/03</div><div class="st">Backs</div></td><td class="backs"><div class="dt">26/03</div><div class="st">Backs</div></td><td class="rest"><div class="dt">27/03</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">28/03</div><div class="st">Rest</div></td><td class="backs"><div class="dt">29/03</div><div class="st">Backs</div></td><td class="backs"><div class="dt">30/03</div><div class="st">Backs</div></td><td class="backs"><div class="dt">31/03</div><div class="st">Backs</div></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+</tbody>
+</table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(282,75%,84%)">April 2027</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="backs"><div class="dt">01/04</div><div class="st">Backs</div></td><td class="rest"><div class="dt">02/04</div><div class="st">Rest</div></td><td class="rest"><div class="dt">03/04</div><div class="st">Rest</div></td></tr>
+<tr><td class="backs"><div class="dt">04/04</div><div class="st">Backs</div></td><td class="backs"><div class="dt">05/04</div><div class="st">Backs</div></td><td class="rest"><div class="dt">06/04</div><div class="st">Rest</div></td><td class="rest"><div class="dt">07/04</div><div class="st">Rest</div></td><td class="rest"><div class="dt">08/04</div><div class="st">Rest</div></td><td class="backs"><div class="dt">09/04</div><div class="st">Backs</div></td><td class="backs"><div class="dt">10/04</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">11/04</div><div class="st">Backs</div></td><td class="rest"><div class="dt">12/04</div><div class="st">Rest</div></td><td class="rest"><div class="dt">13/04</div><div class="st">Rest</div></td><td class="backs"><div class="dt">14/04</div><div class="st">Backs</div></td><td class="backs"><div class="dt">15/04</div><div class="st">Backs</div></td><td class="backs"><div class="dt">16/04</div><div class="st">Backs</div></td><td class="rest"><div class="dt">17/04</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">18/04</div><div class="st">Rest</div></td><td class="rest"><div class="dt">19/04</div><div class="st">Rest</div></td><td class="backs"><div class="dt">20/04</div><div class="st">Backs</div></td><td class="backs"><div class="dt">21/04</div><div class="st">Backs</div></td><td class="backs"><div class="dt">22/04</div><div class="st">Backs</div></td><td class="backs"><div class="dt">23/04</div><div class="st">Backs</div></td><td class="rest"><div class="dt">24/04</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">25/04</div><div class="st">Rest</div></td><td class="backs"><div class="dt">26/04</div><div class="st">Backs</div></td><td class="backs"><div class="dt">27/04</div><div class="st">Backs</div></td><td class="backs"><div class="dt">28/04</div><div class="st">Backs</div></td><td class="backs"><div class="dt">29/04</div><div class="st">Backs</div></td><td class="rest"><div class="dt">30/04</div><div class="st">Rest</div></td><td class="blank"></td></tr>
+</tbody>
+</table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(329,75%,84%)">May 2027</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="rest"><div class="dt">01/05</div><div class="st">Rest</div></td></tr>
+<tr><td class="days"><div class="dt">02/05</div><div class="st">Days</div></td><td class="days"><div class="dt">03/05</div><div class="st">Days</div></td><td class="days"><div class="dt">04/05</div><div class="st">Days</div></td><td class="rest"><div class="dt">05/05</div><div class="st">Rest</div></td><td class="rest"><div class="dt">06/05</div><div class="st">Rest</div></td><td class="rest"><div class="dt">07/05</div><div class="st">Rest</div></td><td class="days"><div class="dt">08/05</div><div class="st">Days</div></td></tr>
+<tr><td class="backs"><div class="dt">09/05</div><div class="st">Backs</div></td><td class="rest"><div class="dt">10/05</div><div class="st">Rest</div></td><td class="rest"><div class="dt">11/05</div><div class="st">Rest</div></td><td class="rest"><div class="dt">12/05</div><div class="st">Rest</div></td><td class="backs"><div class="dt">13/05</div><div class="st">Backs</div></td><td class="backs"><div class="dt">14/05</div><div class="st">Backs</div></td><td class="backs"><div class="dt">15/05</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">16/05</div><div class="st">Backs</div></td><td class="rest"><div class="dt">17/05</div><div class="st">Rest</div></td><td class="rest"><div class="dt">18/05</div><div class="st">Rest</div></td><td class="days"><div class="dt">19/05</div><div class="st">Days</div></td><td class="days"><div class="dt">20/05</div><div class="st">Days</div></td><td class="days"><div class="dt">21/05</div><div class="st">Days</div></td><td class="rest"><div class="dt">22/05</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">23/05</div><div class="st">Rest</div></td><td class="rest"><div class="dt">24/05</div><div class="st">Rest</div></td><td class="backs"><div class="dt">25/05</div><div class="st">Backs</div></td><td class="backs"><div class="dt">26/05</div><div class="st">Backs</div></td><td class="backs"><div class="dt">27/05</div><div class="st">Backs</div></td><td class="backs"><div class="dt">28/05</div><div class="st">Backs</div></td><td class="rest"><div class="dt">29/05</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">30/05</div><div class="st">Rest</div></td><td class="backs"><div class="dt">31/05</div><div class="st">Backs</div></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+</tbody>
+</table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(16,75%,84%)">June 2027</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="blank"></td><td class="blank"></td><td class="backs"><div class="dt">01/06</div><div class="st">Backs</div></td><td class="backs"><div class="dt">02/06</div><div class="st">Backs</div></td><td class="backs"><div class="dt">03/06</div><div class="st">Backs</div></td><td class="rest"><div class="dt">04/06</div><div class="st">Rest</div></td><td class="rest"><div class="dt">05/06</div><div class="st">Rest</div></td></tr>
+<tr><td class="backs"><div class="dt">06/06</div><div class="st">Backs</div></td><td class="backs"><div class="dt">07/06</div><div class="st">Backs</div></td><td class="backs"><div class="dt">08/06</div><div class="st">Backs</div></td><td class="rest"><div class="dt">09/06</div><div class="st">Rest</div></td><td class="rest"><div class="dt">10/06</div><div class="st">Rest</div></td><td class="rest"><div class="dt">11/06</div><div class="st">Rest</div></td><td class="backs"><div class="dt">12/06</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">13/06</div><div class="st">Backs</div></td><td class="backs"><div class="dt">14/06</div><div class="st">Backs</div></td><td class="rest"><div class="dt">15/06</div><div class="st">Rest</div></td><td class="rest"><div class="dt">16/06</div><div class="st">Rest</div></td><td class="rest"><div class="dt">17/06</div><div class="st">Rest</div></td><td class="backs"><div class="dt">18/06</div><div class="st">Backs</div></td><td class="backs"><div class="dt">19/06</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">20/06</div><div class="st">Backs</div></td><td class="rest"><div class="dt">21/06</div><div class="st">Rest</div></td><td class="rest"><div class="dt">22/06</div><div class="st">Rest</div></td><td class="backs"><div class="dt">23/06</div><div class="st">Backs</div></td><td class="backs"><div class="dt">24/06</div><div class="st">Backs</div></td><td class="backs"><div class="dt">25/06</div><div class="st">Backs</div></td><td class="rest"><div class="dt">26/06</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">27/06</div><div class="st">Rest</div></td><td class="backs"><div class="dt">28/06</div><div class="st">Backs</div></td><td class="backs"><div class="dt">29/06</div><div class="st">Backs</div></td><td class="backs"><div class="dt">30/06</div><div class="st">Backs</div></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+</tbody>
+</table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(63,75%,84%)">July 2027</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="backs"><div class="dt">01/07</div><div class="st">Backs</div></td><td class="rest"><div class="dt">02/07</div><div class="st">Rest</div></td><td class="rest"><div class="dt">03/07</div><div class="st">Rest</div></td></tr>
+<tr><td class="backs"><div class="dt">04/07</div><div class="st">Backs</div></td><td class="backs"><div class="dt">05/07</div><div class="st">Backs</div></td><td class="rest"><div class="dt">06/07</div><div class="st">Rest</div></td><td class="rest"><div class="dt">07/07</div><div class="st">Rest</div></td><td class="rest"><div class="dt">08/07</div><div class="st">Rest</div></td><td class="backs"><div class="dt">09/07</div><div class="st">Backs</div></td><td class="backs"><div class="dt">10/07</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">11/07</div><div class="st">Backs</div></td><td class="rest"><div class="dt">12/07</div><div class="st">Rest</div></td><td class="rest"><div class="dt">13/07</div><div class="st">Rest</div></td><td class="backs"><div class="dt">14/07</div><div class="st">Backs</div></td><td class="backs"><div class="dt">15/07</div><div class="st">Backs</div></td><td class="backs"><div class="dt">16/07</div><div class="st">Backs</div></td><td class="rest"><div class="dt">17/07</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">18/07</div><div class="st">Rest</div></td><td class="rest"><div class="dt">19/07</div><div class="st">Rest</div></td><td class="backs"><div class="dt">20/07</div><div class="st">Backs</div></td><td class="backs"><div class="dt">21/07</div><div class="st">Backs</div></td><td class="backs"><div class="dt">22/07</div><div class="st">Backs</div></td><td class="backs"><div class="dt">23/07</div><div class="st">Backs</div></td><td class="rest"><div class="dt">24/07</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">25/07</div><div class="st">Rest</div></td><td class="backs"><div class="dt">26/07</div><div class="st">Backs</div></td><td class="backs"><div class="dt">27/07</div><div class="st">Backs</div></td><td class="backs"><div class="dt">28/07</div><div class="st">Backs</div></td><td class="backs"><div class="dt">29/07</div><div class="st">Backs</div></td><td class="rest"><div class="dt">30/07</div><div class="st">Rest</div></td><td class="rest"><div class="dt">31/07</div><div class="st">Rest</div></td></tr>
+</tbody>
+</table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(110,75%,84%)">August 2027</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="days"><div class="dt">01/08</div><div class="st">Days</div></td><td class="days"><div class="dt">02/08</div><div class="st">Days</div></td><td class="days"><div class="dt">03/08</div><div class="st">Days</div></td><td class="rest"><div class="dt">04/08</div><div class="st">Rest</div></td><td class="rest"><div class="dt">05/08</div><div class="st">Rest</div></td><td class="rest"><div class="dt">06/08</div><div class="st">Rest</div></td><td class="days"><div class="dt">07/08</div><div class="st">Days</div></td></tr>
+<tr><td class="backs"><div class="dt">08/08</div><div class="st">Backs</div></td><td class="rest"><div class="dt">09/08</div><div class="st">Rest</div></td><td class="rest"><div class="dt">10/08</div><div class="st">Rest</div></td><td class="rest"><div class="dt">11/08</div><div class="st">Rest</div></td><td class="backs"><div class="dt">12/08</div><div class="st">Backs</div></td><td class="backs"><div class="dt">13/08</div><div class="st">Backs</div></td><td class="backs"><div class="dt">14/08</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">15/08</div><div class="st">Backs</div></td><td class="rest"><div class="dt">16/08</div><div class="st">Rest</div></td><td class="rest"><div class="dt">17/08</div><div class="st">Rest</div></td><td class="days"><div class="dt">18/08</div><div class="st">Days</div></td><td class="days"><div class="dt">19/08</div><div class="st">Days</div></td><td class="days"><div class="dt">20/08</div><div class="st">Days</div></td><td class="rest"><div class="dt">21/08</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">22/08</div><div class="st">Rest</div></td><td class="rest"><div class="dt">23/08</div><div class="st">Rest</div></td><td class="backs"><div class="dt">24/08</div><div class="st">Backs</div></td><td class="backs"><div class="dt">25/08</div><div class="st">Backs</div></td><td class="backs"><div class="dt">26/08</div><div class="st">Backs</div></td><td class="backs"><div class="dt">27/08</div><div class="st">Backs</div></td><td class="rest"><div class="dt">28/08</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">29/08</div><div class="st">Rest</div></td><td class="backs"><div class="dt">30/08</div><div class="st">Backs</div></td><td class="backs"><div class="dt">31/08</div><div class="st">Backs</div></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+</tbody>
+</table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(157,75%,84%)">September 2027</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="backs"><div class="dt">01/09</div><div class="st">Backs</div></td><td class="backs"><div class="dt">02/09</div><div class="st">Backs</div></td><td class="rest"><div class="dt">03/09</div><div class="st">Rest</div></td><td class="rest"><div class="dt">04/09</div><div class="st">Rest</div></td></tr>
+<tr><td class="backs"><div class="dt">05/09</div><div class="st">Backs</div></td><td class="backs"><div class="dt">06/09</div><div class="st">Backs</div></td><td class="backs"><div class="dt">07/09</div><div class="st">Backs</div></td><td class="rest"><div class="dt">08/09</div><div class="st">Rest</div></td><td class="rest"><div class="dt">09/09</div><div class="st">Rest</div></td><td class="rest"><div class="dt">10/09</div><div class="st">Rest</div></td><td class="backs"><div class="dt">11/09</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">12/09</div><div class="st">Backs</div></td><td class="backs"><div class="dt">13/09</div><div class="st">Backs</div></td><td class="rest"><div class="dt">14/09</div><div class="st">Rest</div></td><td class="rest"><div class="dt">15/09</div><div class="st">Rest</div></td><td class="rest"><div class="dt">16/09</div><div class="st">Rest</div></td><td class="backs"><div class="dt">17/09</div><div class="st">Backs</div></td><td class="backs"><div class="dt">18/09</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">19/09</div><div class="st">Backs</div></td><td class="rest"><div class="dt">20/09</div><div class="st">Rest</div></td><td class="rest"><div class="dt">21/09</div><div class="st">Rest</div></td><td class="backs"><div class="dt">22/09</div><div class="st">Backs</div></td><td class="backs"><div class="dt">23/09</div><div class="st">Backs</div></td><td class="backs"><div class="dt">24/09</div><div class="st">Backs</div></td><td class="rest"><div class="dt">25/09</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">26/09</div><div class="st">Rest</div></td><td class="backs"><div class="dt">27/09</div><div class="st">Backs</div></td><td class="backs"><div class="dt">28/09</div><div class="st">Backs</div></td><td class="backs"><div class="dt">29/09</div><div class="st">Backs</div></td><td class="backs"><div class="dt">30/09</div><div class="st">Backs</div></td><td class="blank"></td><td class="blank"></td></tr>
+</tbody>
+</table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(204,75%,84%)">October 2027</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="rest"><div class="dt">01/10</div><div class="st">Rest</div></td><td class="rest"><div class="dt">02/10</div><div class="st">Rest</div></td></tr>
+<tr><td class="backs"><div class="dt">03/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">04/10</div><div class="st">Backs</div></td><td class="rest"><div class="dt">05/10</div><div class="st">Rest</div></td><td class="rest"><div class="dt">06/10</div><div class="st">Rest</div></td><td class="rest"><div class="dt">07/10</div><div class="st">Rest</div></td><td class="backs"><div class="dt">08/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">09/10</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">10/10</div><div class="st">Backs</div></td><td class="rest"><div class="dt">11/10</div><div class="st">Rest</div></td><td class="rest"><div class="dt">12/10</div><div class="st">Rest</div></td><td class="backs"><div class="dt">13/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">14/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">15/10</div><div class="st">Backs</div></td><td class="rest"><div class="dt">16/10</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">17/10</div><div class="st">Rest</div></td><td class="rest"><div class="dt">18/10</div><div class="st">Rest</div></td><td class="backs"><div class="dt">19/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">20/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">21/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">22/10</div><div class="st">Backs</div></td><td class="rest"><div class="dt">23/10</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">24/10</div><div class="st">Rest</div></td><td class="backs"><div class="dt">25/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">26/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">27/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">28/10</div><div class="st">Backs</div></td><td class="rest"><div class="dt">29/10</div><div class="st">Rest</div></td><td class="rest"><div class="dt">30/10</div><div class="st">Rest</div></td></tr>
+<tr><td class="days"><div class="dt">31/10</div><div class="st">Days</div></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+</tbody>
+</table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(251,75%,84%)">November 2027</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="blank"></td><td class="days"><div class="dt">01/11</div><div class="st">Days</div></td><td class="days"><div class="dt">02/11</div><div class="st">Days</div></td><td class="rest"><div class="dt">03/11</div><div class="st">Rest</div></td><td class="rest"><div class="dt">04/11</div><div class="st">Rest</div></td><td class="rest"><div class="dt">05/11</div><div class="st">Rest</div></td><td class="days"><div class="dt">06/11</div><div class="st">Days</div></td></tr>
+<tr><td class="backs"><div class="dt">07/11</div><div class="st">Backs</div></td><td class="rest"><div class="dt">08/11</div><div class="st">Rest</div></td><td class="rest"><div class="dt">09/11</div><div class="st">Rest</div></td><td class="rest"><div class="dt">10/11</div><div class="st">Rest</div></td><td class="backs"><div class="dt">11/11</div><div class="st">Backs</div></td><td class="backs"><div class="dt">12/11</div><div class="st">Backs</div></td><td class="backs"><div class="dt">13/11</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">14/11</div><div class="st">Backs</div></td><td class="rest"><div class="dt">15/11</div><div class="st">Rest</div></td><td class="rest"><div class="dt">16/11</div><div class="st">Rest</div></td><td class="days"><div class="dt">17/11</div><div class="st">Days</div></td><td class="days"><div class="dt">18/11</div><div class="st">Days</div></td><td class="days"><div class="dt">19/11</div><div class="st">Days</div></td><td class="rest"><div class="dt">20/11</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">21/11</div><div class="st">Rest</div></td><td class="rest"><div class="dt">22/11</div><div class="st">Rest</div></td><td class="backs"><div class="dt">23/11</div><div class="st">Backs</div></td><td class="backs"><div class="dt">24/11</div><div class="st">Backs</div></td><td class="backs"><div class="dt">25/11</div><div class="st">Backs</div></td><td class="backs"><div class="dt">26/11</div><div class="st">Backs</div></td><td class="rest"><div class="dt">27/11</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">28/11</div><div class="st">Rest</div></td><td class="backs"><div class="dt">29/11</div><div class="st">Backs</div></td><td class="backs"><div class="dt">30/11</div><div class="st">Backs</div></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+</tbody>
+</table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(298,75%,84%)">December 2027</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="backs"><div class="dt">01/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">02/12</div><div class="st">Backs</div></td><td class="rest"><div class="dt">03/12</div><div class="st">Rest</div></td><td class="rest"><div class="dt">04/12</div><div class="st">Rest</div></td></tr>
+<tr><td class="backs"><div class="dt">05/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">06/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">07/12</div><div class="st">Backs</div></td><td class="rest"><div class="dt">08/12</div><div class="st">Rest</div></td><td class="rest"><div class="dt">09/12</div><div class="st">Rest</div></td><td class="rest"><div class="dt">10/12</div><div class="st">Rest</div></td><td class="backs"><div class="dt">11/12</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">12/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">13/12</div><div class="st">Backs</div></td><td class="rest"><div class="dt">14/12</div><div class="st">Rest</div></td><td class="rest"><div class="dt">15/12</div><div class="st">Rest</div></td><td class="rest"><div class="dt">16/12</div><div class="st">Rest</div></td><td class="backs"><div class="dt">17/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">18/12</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">19/12</div><div class="st">Backs</div></td><td class="rest"><div class="dt">20/12</div><div class="st">Rest</div></td><td class="rest"><div class="dt">21/12</div><div class="st">Rest</div></td><td class="backs"><div class="dt">22/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">23/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">24/12</div><div class="st">Backs</div></td><td class="rest"><div class="dt">25/12</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">26/12</div><div class="st">Rest</div></td><td class="backs"><div class="dt">27/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">28/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">29/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">30/12</div><div class="st">Backs</div></td><td class="rest"><div class="dt">31/12</div><div class="st">Rest</div></td><td class="blank"></td></tr>
+</tbody>
+</table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(345,75%,84%)">January 2028</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="rest"><div class="dt">01/01</div><div class="st">Rest</div></td></tr>
+<tr><td class="backs"><div class="dt">02/01</div><div class="st">Backs</div></td><td class="backs"><div class="dt">03/01</div><div class="st">Backs</div></td><td class="rest"><div class="dt">04/01</div><div class="st">Rest</div></td><td class="rest"><div class="dt">05/01</div><div class="st">Rest</div></td><td class="rest"><div class="dt">06/01</div><div class="st">Rest</div></td><td class="backs"><div class="dt">07/01</div><div class="st">Backs</div></td><td class="backs"><div class="dt">08/01</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">09/01</div><div class="st">Backs</div></td><td class="rest"><div class="dt">10/01</div><div class="st">Rest</div></td><td class="rest"><div class="dt">11/01</div><div class="st">Rest</div></td><td class="backs"><div class="dt">12/01</div><div class="st">Backs</div></td><td class="backs"><div class="dt">13/01</div><div class="st">Backs</div></td><td class="backs"><div class="dt">14/01</div><div class="st">Backs</div></td><td class="rest"><div class="dt">15/01</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">16/01</div><div class="st">Rest</div></td><td class="rest"><div class="dt">17/01</div><div class="st">Rest</div></td><td class="backs"><div class="dt">18/01</div><div class="st">Backs</div></td><td class="backs"><div class="dt">19/01</div><div class="st">Backs</div></td><td class="backs"><div class="dt">20/01</div><div class="st">Backs</div></td><td class="backs"><div class="dt">21/01</div><div class="st">Backs</div></td><td class="rest"><div class="dt">22/01</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">23/01</div><div class="st">Rest</div></td><td class="backs"><div class="dt">24/01</div><div class="st">Backs</div></td><td class="backs"><div class="dt">25/01</div><div class="st">Backs</div></td><td class="backs"><div class="dt">26/01</div><div class="st">Backs</div></td><td class="backs"><div class="dt">27/01</div><div class="st">Backs</div></td><td class="rest"><div class="dt">28/01</div><div class="st">Rest</div></td><td class="rest"><div class="dt">29/01</div><div class="st">Rest</div></td></tr>
+<tr><td class="days"><div class="dt">30/01</div><div class="st">Days</div></td><td class="days"><div class="dt">31/01</div><div class="st">Days</div></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+</tbody>
+</table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(32,75%,84%)">February 2028</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="blank"></td><td class="blank"></td><td class="days"><div class="dt">01/02</div><div class="st">Days</div></td><td class="rest"><div class="dt">02/02</div><div class="st">Rest</div></td><td class="rest"><div class="dt">03/02</div><div class="st">Rest</div></td><td class="rest"><div class="dt">04/02</div><div class="st">Rest</div></td><td class="days"><div class="dt">05/02</div><div class="st">Days</div></td></tr>
+<tr><td class="backs"><div class="dt">06/02</div><div class="st">Backs</div></td><td class="rest"><div class="dt">07/02</div><div class="st">Rest</div></td><td class="rest"><div class="dt">08/02</div><div class="st">Rest</div></td><td class="rest"><div class="dt">09/02</div><div class="st">Rest</div></td><td class="backs"><div class="dt">10/02</div><div class="st">Backs</div></td><td class="backs"><div class="dt">11/02</div><div class="st">Backs</div></td><td class="backs"><div class="dt">12/02</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">13/02</div><div class="st">Backs</div></td><td class="rest"><div class="dt">14/02</div><div class="st">Rest</div></td><td class="rest"><div class="dt">15/02</div><div class="st">Rest</div></td><td class="days"><div class="dt">16/02</div><div class="st">Days</div></td><td class="days"><div class="dt">17/02</div><div class="st">Days</div></td><td class="days"><div class="dt">18/02</div><div class="st">Days</div></td><td class="rest"><div class="dt">19/02</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">20/02</div><div class="st">Rest</div></td><td class="rest"><div class="dt">21/02</div><div class="st">Rest</div></td><td class="backs"><div class="dt">22/02</div><div class="st">Backs</div></td><td class="backs"><div class="dt">23/02</div><div class="st">Backs</div></td><td class="backs"><div class="dt">24/02</div><div class="st">Backs</div></td><td class="backs"><div class="dt">25/02</div><div class="st">Backs</div></td><td class="rest"><div class="dt">26/02</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">27/02</div><div class="st">Rest</div></td><td class="backs"><div class="dt">28/02</div><div class="st">Backs</div></td><td class="backs"><div class="dt">29/02</div><div class="st">Backs</div></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+</tbody>
+</table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(79,75%,84%)">March 2028</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="backs"><div class="dt">01/03</div><div class="st">Backs</div></td><td class="backs"><div class="dt">02/03</div><div class="st">Backs</div></td><td class="rest"><div class="dt">03/03</div><div class="st">Rest</div></td><td class="rest"><div class="dt">04/03</div><div class="st">Rest</div></td></tr>
+<tr><td class="backs"><div class="dt">05/03</div><div class="st">Backs</div></td><td class="backs"><div class="dt">06/03</div><div class="st">Backs</div></td><td class="backs"><div class="dt">07/03</div><div class="st">Backs</div></td><td class="rest"><div class="dt">08/03</div><div class="st">Rest</div></td><td class="rest"><div class="dt">09/03</div><div class="st">Rest</div></td><td class="rest"><div class="dt">10/03</div><div class="st">Rest</div></td><td class="backs"><div class="dt">11/03</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">12/03</div><div class="st">Backs</div></td><td class="backs"><div class="dt">13/03</div><div class="st">Backs</div></td><td class="rest"><div class="dt">14/03</div><div class="st">Rest</div></td><td class="rest"><div class="dt">15/03</div><div class="st">Rest</div></td><td class="rest"><div class="dt">16/03</div><div class="st">Rest</div></td><td class="backs"><div class="dt">17/03</div><div class="st">Backs</div></td><td class="backs"><div class="dt">18/03</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">19/03</div><div class="st">Backs</div></td><td class="rest"><div class="dt">20/03</div><div class="st">Rest</div></td><td class="rest"><div class="dt">21/03</div><div class="st">Rest</div></td><td class="backs"><div class="dt">22/03</div><div class="st">Backs</div></td><td class="backs"><div class="dt">23/03</div><div class="st">Backs</div></td><td class="backs"><div class="dt">24/03</div><div class="st">Backs</div></td><td class="rest"><div class="dt">25/03</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">26/03</div><div class="st">Rest</div></td><td class="backs"><div class="dt">27/03</div><div class="st">Backs</div></td><td class="backs"><div class="dt">28/03</div><div class="st">Backs</div></td><td class="backs"><div class="dt">29/03</div><div class="st">Backs</div></td><td class="backs"><div class="dt">30/03</div><div class="st">Backs</div></td><td class="rest"><div class="dt">31/03</div><div class="st">Rest</div></td><td class="blank"></td></tr>
+</tbody>
+</table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(126,75%,84%)">April 2028</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="rest"><div class="dt">01/04</div><div class="st">Rest</div></td></tr>
+<tr><td class="backs"><div class="dt">02/04</div><div class="st">Backs</div></td><td class="backs"><div class="dt">03/04</div><div class="st">Backs</div></td><td class="rest"><div class="dt">04/04</div><div class="st">Rest</div></td><td class="rest"><div class="dt">05/04</div><div class="st">Rest</div></td><td class="rest"><div class="dt">06/04</div><div class="st">Rest</div></td><td class="backs"><div class="dt">07/04</div><div class="st">Backs</div></td><td class="backs"><div class="dt">08/04</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">09/04</div><div class="st">Backs</div></td><td class="rest"><div class="dt">10/04</div><div class="st">Rest</div></td><td class="rest"><div class="dt">11/04</div><div class="st">Rest</div></td><td class="backs"><div class="dt">12/04</div><div class="st">Backs</div></td><td class="backs"><div class="dt">13/04</div><div class="st">Backs</div></td><td class="backs"><div class="dt">14/04</div><div class="st">Backs</div></td><td class="rest"><div class="dt">15/04</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">16/04</div><div class="st">Rest</div></td><td class="rest"><div class="dt">17/04</div><div class="st">Rest</div></td><td class="backs"><div class="dt">18/04</div><div class="st">Backs</div></td><td class="backs"><div class="dt">19/04</div><div class="st">Backs</div></td><td class="backs"><div class="dt">20/04</div><div class="st">Backs</div></td><td class="backs"><div class="dt">21/04</div><div class="st">Backs</div></td><td class="rest"><div class="dt">22/04</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">23/04</div><div class="st">Rest</div></td><td class="backs"><div class="dt">24/04</div><div class="st">Backs</div></td><td class="backs"><div class="dt">25/04</div><div class="st">Backs</div></td><td class="backs"><div class="dt">26/04</div><div class="st">Backs</div></td><td class="backs"><div class="dt">27/04</div><div class="st">Backs</div></td><td class="rest"><div class="dt">28/04</div><div class="st">Rest</div></td><td class="rest"><div class="dt">29/04</div><div class="st">Rest</div></td></tr>
+<tr><td class="days"><div class="dt">30/04</div><div class="st">Days</div></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+</tbody>
+</table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(173,75%,84%)">May 2028</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="blank"></td><td class="days"><div class="dt">01/05</div><div class="st">Days</div></td><td class="days"><div class="dt">02/05</div><div class="st">Days</div></td><td class="rest"><div class="dt">03/05</div><div class="st">Rest</div></td><td class="rest"><div class="dt">04/05</div><div class="st">Rest</div></td><td class="rest"><div class="dt">05/05</div><div class="st">Rest</div></td><td class="days"><div class="dt">06/05</div><div class="st">Days</div></td></tr>
+<tr><td class="backs"><div class="dt">07/05</div><div class="st">Backs</div></td><td class="rest"><div class="dt">08/05</div><div class="st">Rest</div></td><td class="rest"><div class="dt">09/05</div><div class="st">Rest</div></td><td class="rest"><div class="dt">10/05</div><div class="st">Rest</div></td><td class="backs"><div class="dt">11/05</div><div class="st">Backs</div></td><td class="backs"><div class="dt">12/05</div><div class="st">Backs</div></td><td class="backs"><div class="dt">13/05</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">14/05</div><div class="st">Backs</div></td><td class="rest"><div class="dt">15/05</div><div class="st">Rest</div></td><td class="rest"><div class="dt">16/05</div><div class="st">Rest</div></td><td class="days"><div class="dt">17/05</div><div class="st">Days</div></td><td class="days"><div class="dt">18/05</div><div class="st">Days</div></td><td class="days"><div class="dt">19/05</div><div class="st">Days</div></td><td class="rest"><div class="dt">20/05</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">21/05</div><div class="st">Rest</div></td><td class="rest"><div class="dt">22/05</div><div class="st">Rest</div></td><td class="backs"><div class="dt">23/05</div><div class="st">Backs</div></td><td class="backs"><div class="dt">24/05</div><div class="st">Backs</div></td><td class="backs"><div class="dt">25/05</div><div class="st">Backs</div></td><td class="backs"><div class="dt">26/05</div><div class="st">Backs</div></td><td class="rest"><div class="dt">27/05</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">28/05</div><div class="st">Rest</div></td><td class="backs"><div class="dt">29/05</div><div class="st">Backs</div></td><td class="backs"><div class="dt">30/05</div><div class="st">Backs</div></td><td class="backs"><div class="dt">31/05</div><div class="st">Backs</div></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+</tbody>
+</table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(220,75%,84%)">June 2028</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="backs"><div class="dt">01/06</div><div class="st">Backs</div></td><td class="rest"><div class="dt">02/06</div><div class="st">Rest</div></td><td class="rest"><div class="dt">03/06</div><div class="st">Rest</div></td></tr>
+<tr><td class="backs"><div class="dt">04/06</div><div class="st">Backs</div></td><td class="backs"><div class="dt">05/06</div><div class="st">Backs</div></td><td class="backs"><div class="dt">06/06</div><div class="st">Backs</div></td><td class="rest"><div class="dt">07/06</div><div class="st">Rest</div></td><td class="rest"><div class="dt">08/06</div><div class="st">Rest</div></td><td class="rest"><div class="dt">09/06</div><div class="st">Rest</div></td><td class="backs"><div class="dt">10/06</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">11/06</div><div class="st">Backs</div></td><td class="backs"><div class="dt">12/06</div><div class="st">Backs</div></td><td class="rest"><div class="dt">13/06</div><div class="st">Rest</div></td><td class="rest"><div class="dt">14/06</div><div class="st">Rest</div></td><td class="rest"><div class="dt">15/06</div><div class="st">Rest</div></td><td class="backs"><div class="dt">16/06</div><div class="st">Backs</div></td><td class="backs"><div class="dt">17/06</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">18/06</div><div class="st">Backs</div></td><td class="rest"><div class="dt">19/06</div><div class="st">Rest</div></td><td class="rest"><div class="dt">20/06</div><div class="st">Rest</div></td><td class="backs"><div class="dt">21/06</div><div class="st">Backs</div></td><td class="backs"><div class="dt">22/06</div><div class="st">Backs</div></td><td class="backs"><div class="dt">23/06</div><div class="st">Backs</div></td><td class="rest"><div class="dt">24/06</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">25/06</div><div class="st">Rest</div></td><td class="backs"><div class="dt">26/06</div><div class="st">Backs</div></td><td class="backs"><div class="dt">27/06</div><div class="st">Backs</div></td><td class="backs"><div class="dt">28/06</div><div class="st">Backs</div></td><td class="backs"><div class="dt">29/06</div><div class="st">Backs</div></td><td class="rest"><div class="dt">30/06</div><div class="st">Rest</div></td><td class="blank"></td></tr>
+</tbody>
+</table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(267,75%,84%)">July 2028</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="rest"><div class="dt">01/07</div><div class="st">Rest</div></td></tr>
+<tr><td class="backs"><div class="dt">02/07</div><div class="st">Backs</div></td><td class="backs"><div class="dt">03/07</div><div class="st">Backs</div></td><td class="rest"><div class="dt">04/07</div><div class="st">Rest</div></td><td class="rest"><div class="dt">05/07</div><div class="st">Rest</div></td><td class="rest"><div class="dt">06/07</div><div class="st">Rest</div></td><td class="backs"><div class="dt">07/07</div><div class="st">Backs</div></td><td class="backs"><div class="dt">08/07</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">09/07</div><div class="st">Backs</div></td><td class="rest"><div class="dt">10/07</div><div class="st">Rest</div></td><td class="rest"><div class="dt">11/07</div><div class="st">Rest</div></td><td class="backs"><div class="dt">12/07</div><div class="st">Backs</div></td><td class="backs"><div class="dt">13/07</div><div class="st">Backs</div></td><td class="backs"><div class="dt">14/07</div><div class="st">Backs</div></td><td class="rest"><div class="dt">15/07</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">16/07</div><div class="st">Rest</div></td><td class="rest"><div class="dt">17/07</div><div class="st">Rest</div></td><td class="backs"><div class="dt">18/07</div><div class="st">Backs</div></td><td class="backs"><div class="dt">19/07</div><div class="st">Backs</div></td><td class="backs"><div class="dt">20/07</div><div class="st">Backs</div></td><td class="backs"><div class="dt">21/07</div><div class="st">Backs</div></td><td class="rest"><div class="dt">22/07</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">23/07</div><div class="st">Rest</div></td><td class="backs"><div class="dt">24/07</div><div class="st">Backs</div></td><td class="backs"><div class="dt">25/07</div><div class="st">Backs</div></td><td class="backs"><div class="dt">26/07</div><div class="st">Backs</div></td><td class="backs"><div class="dt">27/07</div><div class="st">Backs</div></td><td class="rest"><div class="dt">28/07</div><div class="st">Rest</div></td><td class="rest"><div class="dt">29/07</div><div class="st">Rest</div></td></tr>
+<tr><td class="days"><div class="dt">30/07</div><div class="st">Days</div></td><td class="days"><div class="dt">31/07</div><div class="st">Days</div></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+</tbody>
+</table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(314,75%,84%)">August 2028</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="blank"></td><td class="blank"></td><td class="days"><div class="dt">01/08</div><div class="st">Days</div></td><td class="rest"><div class="dt">02/08</div><div class="st">Rest</div></td><td class="rest"><div class="dt">03/08</div><div class="st">Rest</div></td><td class="rest"><div class="dt">04/08</div><div class="st">Rest</div></td><td class="days"><div class="dt">05/08</div><div class="st">Days</div></td></tr>
+<tr><td class="backs"><div class="dt">06/08</div><div class="st">Backs</div></td><td class="rest"><div class="dt">07/08</div><div class="st">Rest</div></td><td class="rest"><div class="dt">08/08</div><div class="st">Rest</div></td><td class="rest"><div class="dt">09/08</div><div class="st">Rest</div></td><td class="backs"><div class="dt">10/08</div><div class="st">Backs</div></td><td class="backs"><div class="dt">11/08</div><div class="st">Backs</div></td><td class="backs"><div class="dt">12/08</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">13/08</div><div class="st">Backs</div></td><td class="rest"><div class="dt">14/08</div><div class="st">Rest</div></td><td class="rest"><div class="dt">15/08</div><div class="st">Rest</div></td><td class="days"><div class="dt">16/08</div><div class="st">Days</div></td><td class="days"><div class="dt">17/08</div><div class="st">Days</div></td><td class="days"><div class="dt">18/08</div><div class="st">Days</div></td><td class="rest"><div class="dt">19/08</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">20/08</div><div class="st">Rest</div></td><td class="rest"><div class="dt">21/08</div><div class="st">Rest</div></td><td class="backs"><div class="dt">22/08</div><div class="st">Backs</div></td><td class="backs"><div class="dt">23/08</div><div class="st">Backs</div></td><td class="backs"><div class="dt">24/08</div><div class="st">Backs</div></td><td class="backs"><div class="dt">25/08</div><div class="st">Backs</div></td><td class="rest"><div class="dt">26/08</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">27/08</div><div class="st">Rest</div></td><td class="backs"><div class="dt">28/08</div><div class="st">Backs</div></td><td class="backs"><div class="dt">29/08</div><div class="st">Backs</div></td><td class="backs"><div class="dt">30/08</div><div class="st">Backs</div></td><td class="backs"><div class="dt">31/08</div><div class="st">Backs</div></td><td class="blank"></td><td class="blank"></td></tr>
+</tbody>
+</table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(1,75%,84%)">September 2028</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="rest"><div class="dt">01/09</div><div class="st">Rest</div></td><td class="rest"><div class="dt">02/09</div><div class="st">Rest</div></td></tr>
+<tr><td class="backs"><div class="dt">03/09</div><div class="st">Backs</div></td><td class="backs"><div class="dt">04/09</div><div class="st">Backs</div></td><td class="backs"><div class="dt">05/09</div><div class="st">Backs</div></td><td class="rest"><div class="dt">06/09</div><div class="st">Rest</div></td><td class="rest"><div class="dt">07/09</div><div class="st">Rest</div></td><td class="rest"><div class="dt">08/09</div><div class="st">Rest</div></td><td class="backs"><div class="dt">09/09</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">10/09</div><div class="st">Backs</div></td><td class="backs"><div class="dt">11/09</div><div class="st">Backs</div></td><td class="rest"><div class="dt">12/09</div><div class="st">Rest</div></td><td class="rest"><div class="dt">13/09</div><div class="st">Rest</div></td><td class="rest"><div class="dt">14/09</div><div class="st">Rest</div></td><td class="backs"><div class="dt">15/09</div><div class="st">Backs</div></td><td class="backs"><div class="dt">16/09</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">17/09</div><div class="st">Backs</div></td><td class="rest"><div class="dt">18/09</div><div class="st">Rest</div></td><td class="rest"><div class="dt">19/09</div><div class="st">Rest</div></td><td class="backs"><div class="dt">20/09</div><div class="st">Backs</div></td><td class="backs"><div class="dt">21/09</div><div class="st">Backs</div></td><td class="backs"><div class="dt">22/09</div><div class="st">Backs</div></td><td class="rest"><div class="dt">23/09</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">24/09</div><div class="st">Rest</div></td><td class="backs"><div class="dt">25/09</div><div class="st">Backs</div></td><td class="backs"><div class="dt">26/09</div><div class="st">Backs</div></td><td class="backs"><div class="dt">27/09</div><div class="st">Backs</div></td><td class="backs"><div class="dt">28/09</div><div class="st">Backs</div></td><td class="rest"><div class="dt">29/09</div><div class="st">Rest</div></td><td class="rest"><div class="dt">30/09</div><div class="st">Rest</div></td></tr>
+</tbody>
+</table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(48,75%,84%)">October 2028</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="backs"><div class="dt">01/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">02/10</div><div class="st">Backs</div></td><td class="rest"><div class="dt">03/10</div><div class="st">Rest</div></td><td class="rest"><div class="dt">04/10</div><div class="st">Rest</div></td><td class="rest"><div class="dt">05/10</div><div class="st">Rest</div></td><td class="backs"><div class="dt">06/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">07/10</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">08/10</div><div class="st">Backs</div></td><td class="rest"><div class="dt">09/10</div><div class="st">Rest</div></td><td class="rest"><div class="dt">10/10</div><div class="st">Rest</div></td><td class="backs"><div class="dt">11/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">12/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">13/10</div><div class="st">Backs</div></td><td class="rest"><div class="dt">14/10</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">15/10</div><div class="st">Rest</div></td><td class="rest"><div class="dt">16/10</div><div class="st">Rest</div></td><td class="backs"><div class="dt">17/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">18/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">19/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">20/10</div><div class="st">Backs</div></td><td class="rest"><div class="dt">21/10</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">22/10</div><div class="st">Rest</div></td><td class="backs"><div class="dt">23/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">24/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">25/10</div><div class="st">Backs</div></td><td class="backs"><div class="dt">26/10</div><div class="st">Backs</div></td><td class="rest"><div class="dt">27/10</div><div class="st">Rest</div></td><td class="rest"><div class="dt">28/10</div><div class="st">Rest</div></td></tr>
+<tr><td class="days"><div class="dt">29/10</div><div class="st">Days</div></td><td class="days"><div class="dt">30/10</div><div class="st">Days</div></td><td class="days"><div class="dt">31/10</div><div class="st">Days</div></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+</tbody>
+</table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(95,75%,84%)">November 2028</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="rest"><div class="dt">01/11</div><div class="st">Rest</div></td><td class="rest"><div class="dt">02/11</div><div class="st">Rest</div></td><td class="rest"><div class="dt">03/11</div><div class="st">Rest</div></td><td class="days"><div class="dt">04/11</div><div class="st">Days</div></td></tr>
+<tr><td class="backs"><div class="dt">05/11</div><div class="st">Backs</div></td><td class="rest"><div class="dt">06/11</div><div class="st">Rest</div></td><td class="rest"><div class="dt">07/11</div><div class="st">Rest</div></td><td class="rest"><div class="dt">08/11</div><div class="st">Rest</div></td><td class="backs"><div class="dt">09/11</div><div class="st">Backs</div></td><td class="backs"><div class="dt">10/11</div><div class="st">Backs</div></td><td class="backs"><div class="dt">11/11</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">12/11</div><div class="st">Backs</div></td><td class="rest"><div class="dt">13/11</div><div class="st">Rest</div></td><td class="rest"><div class="dt">14/11</div><div class="st">Rest</div></td><td class="days"><div class="dt">15/11</div><div class="st">Days</div></td><td class="days"><div class="dt">16/11</div><div class="st">Days</div></td><td class="days"><div class="dt">17/11</div><div class="st">Days</div></td><td class="rest"><div class="dt">18/11</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">19/11</div><div class="st">Rest</div></td><td class="rest"><div class="dt">20/11</div><div class="st">Rest</div></td><td class="backs"><div class="dt">21/11</div><div class="st">Backs</div></td><td class="backs"><div class="dt">22/11</div><div class="st">Backs</div></td><td class="backs"><div class="dt">23/11</div><div class="st">Backs</div></td><td class="backs"><div class="dt">24/11</div><div class="st">Backs</div></td><td class="rest"><div class="dt">25/11</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">26/11</div><div class="st">Rest</div></td><td class="backs"><div class="dt">27/11</div><div class="st">Backs</div></td><td class="backs"><div class="dt">28/11</div><div class="st">Backs</div></td><td class="backs"><div class="dt">29/11</div><div class="st">Backs</div></td><td class="backs"><div class="dt">30/11</div><div class="st">Backs</div></td><td class="blank"></td><td class="blank"></td></tr>
+</tbody>
+</table>
+</section>
+<section class="month">
+<table>
+<thead>
+<tr><th class="mt" colspan="7" style="background:hsl(142,75%,84%)">December 2028</th></tr>
+<tr><th class="wd"><span class="long">Sunday</span><span class="short">Sun</span></th><th class="wd"><span class="long">Monday</span><span class="short">Mon</span></th><th class="wd"><span class="long">Tuesday</span><span class="short">Tue</span></th><th class="wd"><span class="long">Wednesday</span><span class="short">Wed</span></th><th class="wd"><span class="long">Thursday</span><span class="short">Thu</span></th><th class="wd"><span class="long">Friday</span><span class="short">Fri</span></th><th class="wd"><span class="long">Saturday</span><span class="short">Sat</span></th></tr>
+</thead>
+<tbody>
+<tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="rest"><div class="dt">01/12</div><div class="st">Rest</div></td><td class="rest"><div class="dt">02/12</div><div class="st">Rest</div></td></tr>
+<tr><td class="backs"><div class="dt">03/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">04/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">05/12</div><div class="st">Backs</div></td><td class="rest"><div class="dt">06/12</div><div class="st">Rest</div></td><td class="rest"><div class="dt">07/12</div><div class="st">Rest</div></td><td class="rest"><div class="dt">08/12</div><div class="st">Rest</div></td><td class="backs"><div class="dt">09/12</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">10/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">11/12</div><div class="st">Backs</div></td><td class="rest"><div class="dt">12/12</div><div class="st">Rest</div></td><td class="rest"><div class="dt">13/12</div><div class="st">Rest</div></td><td class="rest"><div class="dt">14/12</div><div class="st">Rest</div></td><td class="backs"><div class="dt">15/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">16/12</div><div class="st">Backs</div></td></tr>
+<tr><td class="backs"><div class="dt">17/12</div><div class="st">Backs</div></td><td class="rest"><div class="dt">18/12</div><div class="st">Rest</div></td><td class="rest"><div class="dt">19/12</div><div class="st">Rest</div></td><td class="backs"><div class="dt">20/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">21/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">22/12</div><div class="st">Backs</div></td><td class="rest"><div class="dt">23/12</div><div class="st">Rest</div></td></tr>
+<tr><td class="rest"><div class="dt">24/12</div><div class="st">Rest</div></td><td class="backs"><div class="dt">25/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">26/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">27/12</div><div class="st">Backs</div></td><td class="backs"><div class="dt">28/12</div><div class="st">Backs</div></td><td class="rest"><div class="dt">29/12</div><div class="st">Rest</div></td><td class="rest"><div class="dt">30/12</div><div class="st">Rest</div></td></tr>
+<tr><td class="backs"><div class="dt">31/12</div><div class="st">Backs</div></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+</tbody>
+</table>
+</section>
 </div>
 <script>
 (function () {
