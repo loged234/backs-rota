@@ -18,6 +18,7 @@
   th { color: #111; background: #fff; font-weight: bold; }
   /* Frozen header row (weekdays) */
   thead th { position: sticky; top: 0; z-index: 2; }
+  .short { display: none; }
   .dt { font-size: 12px; font-weight: bold; opacity: .9; }
   .st { font-size: 14px; margin-top: 2px; }
   /* Today: outline only, background colour unchanged */
@@ -27,9 +28,16 @@
   .backs { background: var(--backs); }
   @media (max-width: 600px) {
     body { padding: 4px; }
+    .long { display: none; }
+    .short { display: inline; }
+    .wrap { overflow-x: hidden; }
+    table { width: 100%; min-width: 0; table-layout: fixed; font-size: 12px; }
+    th, td { min-width: 0; white-space: normal; word-break: break-word; }
+    .dt { font-size: 10px; }
+    .st { font-size: 11px; }
     .wrap { height: calc(100vh - 8px); border-radius: 0; }
     table { font-size: 13px; }
-    th, td { padding: 8px 4px; }
+    th, td { padding: 6px 2px; }
     :root { --c1w: 78px; }
   }
 </style>
@@ -44,13 +52,13 @@
 <table>
   <thead>
     <tr>
-      <th>Sunday</th>
-      <th>Monday</th>
-      <th>Tuesday</th>
-      <th>Wednesday</th>
-      <th>Thursday</th>
-      <th>Friday</th>
-      <th>Saturday</th>
+      <th><span class="long">Sunday</span><span class="short">Sun</span></th>
+      <th><span class="long">Monday</span><span class="short">Mon</span></th>
+      <th><span class="long">Tuesday</span><span class="short">Tue</span></th>
+      <th><span class="long">Wednesday</span><span class="short">Wed</span></th>
+      <th><span class="long">Thursday</span><span class="short">Thu</span></th>
+      <th><span class="long">Friday</span><span class="short">Fri</span></th>
+      <th><span class="long">Saturday</span><span class="short">Sat</span></th>
     </tr>
   </thead>
   <tbody>
