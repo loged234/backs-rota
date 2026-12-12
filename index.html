@@ -58,7 +58,8 @@
 </head>
 <body>
 <div class="bar">
-  <span class="hint">Press and hold a day to change it</span>
+  <span class="hint" id="hint">Unlock to change a day</span>
+  <button id="lock" aria-pressed="true" aria-label="Unlock editing" style="width:auto;padding:0 12px;font-size:14px;font-weight:900">&#128274; Locked</button>
   <button id="zoomOut" aria-label="Zoom out">&minus;</button>
   <span id="zoomLevel">100%</span>
   <button id="zoomIn" aria-label="Zoom in">+</button>
@@ -508,6 +509,18 @@
   var overlay = document.getElementById('overlay');
   var title = document.getElementById('menuTitle');
   var saved = {};
+  var locked = true;
+  var lockBtn = document.getElementById('lock');
+  var hint = document.getElementById('hint');
+  function applyLock() {
+    lockBtn.innerHTML = locked ? '&#128274; Locked' : '&#128275; Unlocked';
+    lockBtn.setAttribute('aria-pressed', String(locked));
+    lockBtn.setAttribute('aria-label', locked ? 'Unlock editing' : 'Lock editing');
+    hint.textContent = locked ? 'Unlock to change a day' : 'Press and hold a day to change it';
+    if (locked) { clearTimeout(timer); closeMenu(); }
+  }
+  lockBtn.addEventListener('click', function () { locked = !locked; applyLock(); });
+  applyLock();
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { saved = {}; }
 
   function paint(td, key) {
@@ -522,6 +535,7 @@
   document.querySelectorAll('td[data-d]').forEach(function (td) {
     if (saved[td.dataset.d]) paint(td, saved[td.dataset.d]);
     td.addEventListener('pointerdown', function () {
+      if (locked) return;
       target = td;
       clearTimeout(timer);
       timer = setTimeout(openMenu, 500);
@@ -532,7 +546,7 @@
     td.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   });
   function openMenu() {
-    if (!target) return;
+    if (!target || locked) return;
     title.textContent = target.dataset.d;
     menu.hidden = false; overlay.hidden = false;
   }
