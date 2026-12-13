@@ -50,7 +50,7 @@
   .days { background: var(--days); color: #111; }
   .backs { background: var(--backs); }
   td.blank { background: #fff; }
-  td.today { outline: 2px solid #111; outline-offset: 0; }
+  td.today .dt { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 40px; height: 40px; margin: -4px auto 0; border: 3px solid #111; border-radius: 50%; line-height: 1; }
   @media (max-width: 600px) {
     body { padding: 4px; }
     .wrap { height: calc(100vh - 56px); border-radius: 0; overflow-x: hidden; }
