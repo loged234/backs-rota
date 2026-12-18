@@ -110,7 +110,7 @@
 </thead>
 <tbody>
 <tr><td class="blank"></td><td class="blank"></td><td data-d="2026-12-01" class="backs"><div class="dt">01/12</div><div class="st">Backs</div></td><td data-d="2026-12-02" class="backs"><div class="dt">02/12</div><div class="st">Backs</div></td><td data-d="2026-12-03" class="backs"><div class="dt">03/12</div><div class="st">Backs</div></td><td data-d="2026-12-04" class="rest"><div class="dt">04/12</div><div class="st">Rest</div></td><td data-d="2026-12-05" class="rest"><div class="dt">05/12</div><div class="st">Rest</div></td></tr>
-<tr><td data-d="2026-12-06" class="backs"><div class="dt">06/12</div><div class="st">Backs</div></td><td data-d="2026-12-07" class="backs"><div class="dt">07/12</div><div class="st">Backs</div></td><td data-d="2026-12-08" class="backs"><div class="dt">08/12</div><div class="st">Backs</div></td><td data-d="2026-12-09" class="rest"><div class="dt">09/12</div><div class="st">Rest</div></td><td data-d="2026-12-10" class="rest"><div class="dt">10/12</div><div class="st">Rest</div></td><td data-d="2026-12-11" class="rest"><div class="dt">11/12</div><div class="st">Rest</div></td><td data-d="2026-12-12" class="backs today"><div class="dt">12/12</div><div class="st">Backs</div></td></tr>
+<tr><td data-d="2026-12-06" class="backs"><div class="dt">06/12</div><div class="st">Backs</div></td><td data-d="2026-12-07" class="backs"><div class="dt">07/12</div><div class="st">Backs</div></td><td data-d="2026-12-08" class="backs"><div class="dt">08/12</div><div class="st">Backs</div></td><td data-d="2026-12-09" class="rest"><div class="dt">09/12</div><div class="st">Rest</div></td><td data-d="2026-12-10" class="rest"><div class="dt">10/12</div><div class="st">Rest</div></td><td data-d="2026-12-11" class="rest"><div class="dt">11/12</div><div class="st">Rest</div></td><td data-d="2026-12-12" class="backs"><div class="dt">12/12</div><div class="st">Backs</div></td></tr>
 <tr><td data-d="2026-12-13" class="backs"><div class="dt">13/12</div><div class="st">Backs</div></td><td data-d="2026-12-14" class="backs"><div class="dt">14/12</div><div class="st">Backs</div></td><td data-d="2026-12-15" class="rest"><div class="dt">15/12</div><div class="st">Rest</div></td><td data-d="2026-12-16" class="rest"><div class="dt">16/12</div><div class="st">Rest</div></td><td data-d="2026-12-17" class="rest"><div class="dt">17/12</div><div class="st">Rest</div></td><td data-d="2026-12-18" class="backs"><div class="dt">18/12</div><div class="st">Backs</div></td><td data-d="2026-12-19" class="backs"><div class="dt">19/12</div><div class="st">Backs</div></td></tr>
 <tr><td data-d="2026-12-20" class="backs"><div class="dt">20/12</div><div class="st">Backs</div></td><td data-d="2026-12-21" class="rest"><div class="dt">21/12</div><div class="st">Rest</div></td><td data-d="2026-12-22" class="rest"><div class="dt">22/12</div><div class="st">Rest</div></td><td data-d="2026-12-23" class="backs"><div class="dt">23/12</div><div class="st">Backs</div></td><td data-d="2026-12-24" class="backs"><div class="dt">24/12</div><div class="st">Backs</div></td><td data-d="2026-12-25" class="backs"><div class="dt">25/12</div><div class="st">Backs</div></td><td data-d="2026-12-26" class="rest"><div class="dt">26/12</div><div class="st">Rest</div></td></tr>
 <tr><td data-d="2026-12-27" class="rest"><div class="dt">27/12</div><div class="st">Rest</div></td><td data-d="2026-12-28" class="backs"><div class="dt">28/12</div><div class="st">Backs</div></td><td data-d="2026-12-29" class="backs"><div class="dt">29/12</div><div class="st">Backs</div></td><td data-d="2026-12-30" class="backs"><div class="dt">30/12</div><div class="st">Backs</div></td><td data-d="2026-12-31" class="backs"><div class="dt">31/12</div><div class="st">Backs</div></td><td class="blank"></td><td class="blank"></td></tr>
@@ -573,6 +573,27 @@
     closeMenu();
   });
 })();
+</script>
+<script>
+  (function () {
+    function localKey(d) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function markToday() {
+      var key = localKey(new Date());
+      document.querySelectorAll('td[data-d]').forEach(function (td) {
+        td.classList.toggle('today', td.dataset.d === key);
+      });
+    }
+    markToday();
+    // Re-check at each midnight and whenever the page becomes visible again.
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) markToday(); });
+    (function scheduleNext() {
+      var now = new Date();
+      var next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5);
+      setTimeout(function () { markToday(); scheduleNext(); }, next - now);
+    })();
+  })();
 </script>
 <script>
   if ("serviceWorker" in navigator) {
